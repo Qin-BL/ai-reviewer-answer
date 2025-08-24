@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  ai-code-analyzer:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-sk-dummy-key}
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # 可选: 添加一个测试服务
+  test-runner:
+    build: .
+    command: ["python", "test_analyzer.py"]
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-sk-dummy-key}
+    env_file:
+      - .env
+    depends_on:
+      - ai-code-analyzer
